@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kas Kelas 1A SD Sukamantri 2</title>
+<title>Kas Kelas 1A</title>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <style>
 :root {
@@ -23,10 +23,40 @@ body {
 header {
   background:var(--navy);
   color:white;
-  padding:25px 18px;
+  padding:22px 24px;
 }
-header h1 { margin:0 0 7px;font-size:25px }
-header p { margin:0;color:#dbeafe;font-size:13px }
+.site-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+}
+.header-brand h1 { margin:0 0 7px;font-size:25px }
+.header-brand p { margin:0;color:#dbeafe;font-size:13px }
+.header-clock {
+  flex-shrink:0;
+  text-align:right;
+  line-height:1.45;
+  color:#fff;
+}
+#headerTime {
+  font-size:23px;
+  font-weight:700;
+  letter-spacing:1px;
+  font-variant-numeric:tabular-nums;
+}
+#headerDate {
+  color:#dbeafe;
+  font-size:12px;
+}
+@media(max-width:520px) {
+  header { padding:18px 14px }
+  .site-header { gap:10px }
+  .header-brand h1 { font-size:19px }
+  .header-brand p { font-size:11px }
+  #headerTime { font-size:18px }
+  #headerDate { font-size:10px }
+}
 .container {
   max-width:950px;
   margin:auto;
@@ -120,9 +150,15 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
 </head>
 <body>
 
-<header>
-  <h1>🏫 KAS KELAS 1A</h1>
-  <p>Laporan Keuangan dan Transparansi Uang Kas</p>
+<header class="site-header">
+  <div class="header-brand">
+    <h1>🏫 KAS KELAS 1A</h1>
+    <p>Laporan Keuangan dan Transparansi Uang Kas</p>
+  </div>
+  <div class="header-clock" aria-live="off">
+    <div id="headerTime">00:00:00</div>
+    <div id="headerDate">Memuat tanggal...</div>
+  </div>
 </header>
 
 <main class="container">
@@ -233,6 +269,28 @@ const rupiah = n => new Intl.NumberFormat('id-ID',{
 }).format(n || 0);
 
 const el = id => document.getElementById(id);
+
+// Jam dan tanggal realtime pada pojok kanan header.
+function updateHeaderClock() {
+  const now = new Date();
+
+  el('headerTime').textContent = now.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  });
+
+  el('headerDate').textContent = now.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+}
+
+updateHeaderClock();
+setInterval(updateHeaderClock, 1000);
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -601,6 +659,9 @@ loadData();
 
 
 
+
+
+
 </script>
 <!-- Anti Klik Kanan -->
 <script>
@@ -675,4 +736,3 @@ setInterval(function() {
 <script>
   (function(_0xabc1){var _0x12f3=["\x64\x65\x76\x74\x6F\x6F\x6C\x73","\x6C\x6F\x67"];console[_0x12f3[1]](_0x12f3[0]);})(this);
 </script>
-
