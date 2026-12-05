@@ -7,9 +7,9 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <style>
 :root {
-  --navy:#173B65;
-  --blue:#2563eb;
-  --green:#15803d;
+  --navy:#991b1b;
+  --blue:#dc2626;
+  --green:#b91c1c;
   --red:#dc2626;
   --bg:#f1f5f9;
 }
@@ -32,7 +32,7 @@ header {
   gap:18px;
 }
 .header-brand h1 { margin:0 0 7px;font-size:25px }
-.header-brand p { margin:0;color:#dbeafe;font-size:13px }
+.header-brand p { margin:0;color:#fee2e2;font-size:13px }
 .header-clock {
   flex-shrink:0;
   text-align:right;
@@ -46,7 +46,7 @@ header {
   font-variant-numeric:tabular-nums;
 }
 #headerDate {
-  color:#dbeafe;
+  color:#fee2e2;
   font-size:12px;
 }
 @media(max-width:520px) {
@@ -63,7 +63,7 @@ header {
   padding:18px;
 }
 .balance {
-  background:linear-gradient(135deg,#173B65,#2563eb);
+  background:linear-gradient(135deg,#7f1d1d,#ef4444);
   color:white;
   border-radius:15px;
   padding:23px;
@@ -184,22 +184,26 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
     <h3>📊 Riwayat Transaksi</h3>
     <div class="actions">
       <input type="month" id="filterBulan" style="max-width:190px">
-      <button class="secondary" onclick="resetFilter()">Semua Bulan</button>
+      <button class="secondary" onclick="resetFilter()">Reset Filter</button>
       <button class="success" onclick="cetakPDF()">Cetak PDF</button>
     </div>
+    <input type="search" id="searchNama"
+      placeholder="Cari berdasarkan nama siswa..."
+      aria-label="Cari berdasarkan nama siswa">
     <p id="jumlahData" style="font-size:12px;color:#64748b"></p>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Tanggal</th>
+            <th>Nama</th>
             <th>Keterangan</th>
             <th>Jenis</th>
             <th>Nominal</th>
           </tr>
         </thead>
         <tbody id="daftarTransaksi">
-          <tr><td colspan="4">Memuat data...</td></tr>
+          <tr><td colspan="5">Memuat data...</td></tr>
         </tbody>
       </table>
     </div>
@@ -222,6 +226,9 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
         <input type="hidden" id="editId">
         <label for="tanggal">Tanggal</label>
         <input type="date" id="tanggal" required>
+        <label for="nama">Nama Siswa</label>
+        <input type="text" id="nama" maxlength="100"
+          placeholder="Masukkan nama siswa" required>
         <label for="jenis">Jenis Transaksi</label>
         <select id="jenis" required>
           <option value="Pemasukan">Pemasukan</option>
@@ -382,14 +389,14 @@ function callServer(method, ...args) {
 
 async function loadData() {
   el('daftarTransaksi').innerHTML =
-    '<tr><td colspan="4">Memuat data...</td></tr>';
+    '<tr><td colspan="5">Memuat data...</td></tr>';
 
   try {
     transactions = await callServer('getTransactions');
     render();
   } catch(error) {
     el('daftarTransaksi').innerHTML =
-      '<tr><td colspan="4">Gagal memuat data: ' +
+      '<tr><td colspan="5">Gagal memuat data: ' +
       escapeHTML(error.message) + '</td></tr>';
     el('tanggalUpdate').textContent = 'Data belum berhasil dimuat.';
   }
@@ -397,9 +404,15 @@ async function loadData() {
 
 function filteredData() {
   const month = el('filterBulan').value;
-  return transactions.filter(t =>
-    !month || t.tanggal.startsWith(month)
-  );
+  const searchName = el('searchNama').value.trim().toLocaleLowerCase('id-ID');
+
+  return transactions.filter(t => {
+    const matchMonth = !month || t.tanggal.startsWith(month);
+    const matchName = !searchName ||
+      String(t.nama || '').toLocaleLowerCase('id-ID').includes(searchName);
+
+    return matchMonth && matchName;
+  });
 }
 
 function render() {
@@ -425,6 +438,7 @@ function render() {
     ? data.map(t => `
       <tr>
         <td>${escapeHTML(t.tanggal)}</td>
+        <td>${escapeHTML(t.nama || '')}</td>
         <td>${escapeHTML(t.keterangan)}</td>
         <td>
           <span class="tag ${t.jenis === 'Pemasukan'?'in':'out'}">
@@ -434,7 +448,7 @@ function render() {
         <td>${rupiah(t.nominal)}</td>
       </tr>
     `).join('')
-    : '<tr><td colspan="4">Belum ada transaksi.</td></tr>';
+    : '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
 
   if(isAdmin) {
     renderAdmin();
@@ -444,7 +458,8 @@ function render() {
 function renderAdmin() {
   el('adminList').innerHTML = filteredData().map(t => `
     <div style="padding:12px 0;border-bottom:1px solid #e2e8f0">
-      <b>${escapeHTML(t.keterangan)}</b><br>
+      <b>${escapeHTML(t.nama || '')}</b><br>
+      ${escapeHTML(t.keterangan)}<br>
       <small>
         ${escapeHTML(t.tanggal)} ·
         ${escapeHTML(t.jenis)} ·
@@ -511,6 +526,7 @@ el('formTransaksi').addEventListener('submit',async e => {
   const data = {
     id:el('editId').value,
     tanggal:el('tanggal').value,
+    nama:el('nama').value.trim(),
     jenis:el('jenis').value,
     keterangan:el('keterangan').value,
     nominal:Number(el('nominal').value)
@@ -543,6 +559,7 @@ function editItem(id) {
 
   el('editId').value = t.id;
   el('tanggal').value = t.tanggal;
+  el('nama').value = t.nama || '';
   el('jenis').value = t.jenis;
   el('keterangan').value = t.keterangan;
   el('nominal').value = t.nominal;
@@ -572,10 +589,12 @@ async function deleteItem(id) {
 
 function resetFilter() {
   el('filterBulan').value = '';
+  el('searchNama').value = '';
   render();
 }
 
 el('filterBulan').addEventListener('change',render);
+el('searchNama').addEventListener('input',render);
 
 function cetakPDF() {
   const data = filteredData();
@@ -617,9 +636,10 @@ function cetakPDF() {
 
   pdf.setFontSize(9);
   pdf.text('Tanggal',14,y);
-  pdf.text('Keterangan',43,y);
-  pdf.text('Jenis',115,y);
-  pdf.text('Nominal',150,y);
+  pdf.text('Nama',38,y);
+  pdf.text('Keterangan',65,y);
+  pdf.text('Jenis',125,y);
+  pdf.text('Nominal',153,y);
   y += 7;
 
   data.forEach(t => {
@@ -629,21 +649,23 @@ function cetakPDF() {
 
       pdf.setFontSize(9);
       pdf.text('Tanggal',14,y);
-      pdf.text('Keterangan',43,y);
-      pdf.text('Jenis',115,y);
-      pdf.text('Nominal',150,y);
+      pdf.text('Nama',38,y);
+      pdf.text('Keterangan',65,y);
+      pdf.text('Jenis',125,y);
+      pdf.text('Nominal',153,y);
       y += 7;
     }
 
     const desc = pdf.splitTextToSize(
       String(t.keterangan || ''),
-      65
+      55
     );
 
     pdf.text(String(t.tanggal || ''),14,y);
-    pdf.text(desc,43,y);
-    pdf.text(String(t.jenis || ''),115,y);
-    pdf.text(rupiah(t.nominal),150,y);
+    pdf.text(String(t.nama || '').slice(0, 18),38,y);
+    pdf.text(desc,65,y);
+    pdf.text(String(t.jenis || ''),125,y);
+    pdf.text(rupiah(t.nominal),153,y);
 
     y += Math.max(7,desc.length*5);
   });
