@@ -81,6 +81,10 @@ button {
   cursor:pointer;
   font-weight:bold;
 }
+button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
 .primary { background:var(--blue);color:white }
 .success { background:var(--green);color:white }
 .danger { background:var(--red);color:white }
@@ -180,17 +184,17 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
       <h3 id="formTitle">Tambah Transaksi</h3>
       <form id="formTransaksi">
         <input type="hidden" id="editId">
-        <label>Tanggal</label>
+        <label for="tanggal">Tanggal</label>
         <input type="date" id="tanggal" required>
-        <label>Jenis Transaksi</label>
+        <label for="jenis">Jenis Transaksi</label>
         <select id="jenis" required>
           <option value="Pemasukan">Pemasukan</option>
           <option value="Pengeluaran">Pengeluaran</option>
         </select>
-        <label>Keterangan</label>
+        <label for="keterangan">Keterangan</label>
         <input type="text" id="keterangan" maxlength="200"
           placeholder="Contoh: Iuran kas bulan Desember" required>
-        <label>Nominal (Rp)</label>
+        <label for="nominal">Nominal (Rp)</label>
         <input type="number" id="nominal" min="1" step="1"
           placeholder="Contoh: 100000" required>
         <div class="actions">
@@ -211,40 +215,125 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
 </footer>
 
 <script>
+/*
+ * PENTING:
+ * Ganti URL di bawah dengan URL Web App Google Apps Script
+ * yang berakhiran /exec.
+ */
+const API_URL = 'MASUKKAN_URL_WEB_APP_GOOGLE_APPS_SCRIPT';
+
 let transactions = [];
 let adminCode = '';
 let isAdmin = false;
 
 const rupiah = n => new Intl.NumberFormat('id-ID',{
-  style:'currency',currency:'IDR',maximumFractionDigits:0
+  style:'currency',
+  currency:'IDR',
+  maximumFractionDigits:0
 }).format(n || 0);
 
 const el = id => document.getElementById(id);
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
   }[c]));
 }
 
+/**
+ * Menghubungkan frontend GitHub Pages ke Google Apps Script.
+ * JSONP digunakan agar browser dapat mengakses Apps Script lintas domain.
+ */
 function callServer(method, ...args) {
   return new Promise((resolve,reject) => {
-    google.script.run
-      .withSuccessHandler(resolve)
-      .withFailureHandler(error => reject(
-        new Error(error.message || 'Terjadi kesalahan.')
-      ))[method](...args);
+    if (!API_URL || API_URL.includes('MASUKKAN_URL')) {
+      reject(new Error('URL Google Apps Script belum diatur pada index.html.'));
+      return;
+    }
+
+    const callbackName = 'gasCallback_' +
+      Date.now() + '_' +
+      Math.random().toString(36).slice(2);
+
+    const params = new URLSearchParams();
+    params.set('action',method);
+    params.set('callback',callbackName);
+
+    if (method === 'verifyAdmin') {
+      params.set('code',args[0]);
+    }
+
+    if (method === 'saveTransaction' ||
+        method === 'updateTransaction') {
+      params.set('data',JSON.stringify(args[0]));
+      params.set('code',args[1]);
+    }
+
+    if (method === 'deleteTransaction') {
+      params.set('id',args[0]);
+      params.set('code',args[1]);
+    }
+
+    const script = document.createElement('script');
+    let finished = false;
+
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      delete window[callbackName];
+      script.remove();
+    };
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error('Koneksi ke server terputus atau waktu permintaan habis.'));
+    },20000);
+
+    window[callbackName] = result => {
+      clearTimeout(timeout);
+      cleanup();
+
+      if (!result || result.success !== true) {
+        reject(new Error(
+          result && result.message
+            ? result.message
+            : 'Respons server tidak valid.'
+        ));
+        return;
+      }
+
+      resolve(result.data);
+    };
+
+    script.onerror = () => {
+      clearTimeout(timeout);
+      cleanup();
+      reject(new Error(
+        'Gagal menghubungi Google Apps Script. Periksa URL dan deployment Web App.'
+      ));
+    };
+
+    script.src = API_URL + '?' + params.toString();
+    document.body.appendChild(script);
   });
 }
 
 async function loadData() {
+  el('daftarTransaksi').innerHTML =
+    '<tr><td colspan="4">Memuat data...</td></tr>';
+
   try {
     transactions = await callServer('getTransactions');
     render();
   } catch(error) {
     el('daftarTransaksi').innerHTML =
-      '<tr><td colspan="4">Gagal memuat data.</td></tr>';
+      '<tr><td colspan="4">Gagal memuat data: ' +
+      escapeHTML(error.message) + '</td></tr>';
+    el('tanggalUpdate').textContent = 'Data belum berhasil dimuat.';
   }
 }
 
@@ -258,11 +347,11 @@ function filteredData() {
 function render() {
   const totalIn = transactions
     .filter(t => t.jenis === 'Pemasukan')
-    .reduce((s,t) => s + t.nominal,0);
+    .reduce((s,t) => s + Number(t.nominal || 0),0);
 
   const totalOut = transactions
     .filter(t => t.jenis === 'Pengeluaran')
-    .reduce((s,t) => s + t.nominal,0);
+    .reduce((s,t) => s + Number(t.nominal || 0),0);
 
   el('saldo').textContent = rupiah(totalIn-totalOut);
   el('pemasukan').textContent = rupiah(totalIn);
@@ -271,32 +360,43 @@ function render() {
     'Pembaruan: ' + new Date().toLocaleString('id-ID');
 
   const data = filteredData();
-  el('jumlahData').textContent = data.length + ' transaksi ditemukan';
+  el('jumlahData').textContent =
+    data.length + ' transaksi ditemukan';
 
   el('daftarTransaksi').innerHTML = data.length
     ? data.map(t => `
       <tr>
         <td>${escapeHTML(t.tanggal)}</td>
         <td>${escapeHTML(t.keterangan)}</td>
-        <td><span class="tag ${t.jenis === 'Pemasukan'?'in':'out'}">
-          ${escapeHTML(t.jenis)}
-        </span></td>
+        <td>
+          <span class="tag ${t.jenis === 'Pemasukan'?'in':'out'}">
+            ${escapeHTML(t.jenis)}
+          </span>
+        </td>
         <td>${rupiah(t.nominal)}</td>
-      </tr>`).join('')
+      </tr>
+    `).join('')
     : '<tr><td colspan="4">Belum ada transaksi.</td></tr>';
 
-  if(isAdmin) renderAdmin();
+  if(isAdmin) {
+    renderAdmin();
+  }
 }
 
 function renderAdmin() {
   el('adminList').innerHTML = filteredData().map(t => `
     <div style="padding:12px 0;border-bottom:1px solid #e2e8f0">
       <b>${escapeHTML(t.keterangan)}</b><br>
-      <small>${escapeHTML(t.tanggal)} · ${escapeHTML(t.jenis)}
-      · ${rupiah(t.nominal)}</small>
+      <small>
+        ${escapeHTML(t.tanggal)} ·
+        ${escapeHTML(t.jenis)} ·
+        ${rupiah(t.nominal)}
+      </small>
       <div class="actions" style="margin-top:8px">
-        <button class="primary" onclick="editItem('${escapeHTML(t.id)}')">Edit</button>
-        <button class="danger" onclick="deleteItem('${escapeHTML(t.id)}')">Hapus</button>
+        <button class="primary"
+          onclick="editItem('${escapeHTML(t.id)}')">Edit</button>
+        <button class="danger"
+          onclick="deleteItem('${escapeHTML(t.id)}')">Hapus</button>
       </div>
     </div>
   `).join('') || '<p>Tidak ada transaksi.</p>';
@@ -307,14 +407,18 @@ async function loginAdmin() {
   if(!code) return;
 
   try {
-    await callServer('verifyAdmin', code);
+    await callServer('verifyAdmin',code);
+
     adminCode = code;
     isAdmin = true;
+
     el('adminArea').classList.remove('hidden');
     el('loginBtn').classList.add('hidden');
     el('logoutBtn').classList.remove('hidden');
     el('message').textContent = 'Berhasil masuk sebagai Admin.';
+
     render();
+
   } catch(error) {
     alert(error.message);
   }
@@ -323,9 +427,11 @@ async function loginAdmin() {
 function logoutAdmin() {
   adminCode = '';
   isAdmin = false;
+
   el('adminArea').classList.add('hidden');
   el('loginBtn').classList.remove('hidden');
   el('logoutBtn').classList.add('hidden');
+
   resetForm();
 }
 
@@ -338,7 +444,11 @@ function resetForm() {
 
 el('formTransaksi').addEventListener('submit',async e => {
   e.preventDefault();
-  if(!isAdmin) return;
+
+  if(!isAdmin) {
+    alert('Silakan login sebagai Admin.');
+    return;
+  }
 
   const data = {
     id:el('editId').value,
@@ -350,13 +460,20 @@ el('formTransaksi').addEventListener('submit',async e => {
 
   try {
     const editing = Boolean(data.id);
+
     await callServer(
-      editing?'updateTransaction':'saveTransaction',
-      data,adminCode
+      editing ? 'updateTransaction' : 'saveTransaction',
+      data,
+      adminCode
     );
-    el('message').textContent = 'Transaksi berhasil disimpan.';
+
+    el('message').textContent = editing
+      ? 'Transaksi berhasil diperbarui.'
+      : 'Transaksi berhasil disimpan.';
+
     resetForm();
     await loadData();
+
   } catch(error) {
     el('message').textContent = error.message;
   }
@@ -372,16 +489,24 @@ function editItem(id) {
   el('keterangan').value = t.keterangan;
   el('nominal').value = t.nominal;
   el('formTitle').textContent = 'Edit Transaksi';
-  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+
+  window.scrollTo({
+    top:document.body.scrollHeight,
+    behavior:'smooth'
+  });
 }
 
 async function deleteItem(id) {
-  if(!isAdmin || !confirm('Yakin ingin menghapus transaksi ini?')) return;
+  if(!isAdmin ||
+     !confirm('Yakin ingin menghapus transaksi ini?')) {
+    return;
+  }
 
   try {
     await callServer('deleteTransaction',id,adminCode);
     await loadData();
     alert('Transaksi berhasil dihapus.');
+
   } catch(error) {
     alert(error.message);
   }
@@ -391,10 +516,12 @@ function resetFilter() {
   el('filterBulan').value = '';
   render();
 }
+
 el('filterBulan').addEventListener('change',render);
 
 function cetakPDF() {
   const data = filteredData();
+
   if(!window.jspdf) {
     alert('Library PDF belum tersedia. Periksa koneksi internet.');
     return;
@@ -404,22 +531,30 @@ function cetakPDF() {
   const pdf = new jsPDF();
   let y = 18;
 
-  const inTotal = data.filter(t=>t.jenis==='Pemasukan')
-    .reduce((s,t)=>s+t.nominal,0);
-  const outTotal = data.filter(t=>t.jenis==='Pengeluaran')
-    .reduce((s,t)=>s+t.nominal,0);
+  const inTotal = data
+    .filter(t => t.jenis === 'Pemasukan')
+    .reduce((s,t) => s + Number(t.nominal || 0),0);
+
+  const outTotal = data
+    .filter(t => t.jenis === 'Pengeluaran')
+    .reduce((s,t) => s + Number(t.nominal || 0),0);
 
   pdf.setFontSize(17);
   pdf.text('LAPORAN KAS KELAS 1A',14,y);
   y += 10;
+
   pdf.setFontSize(10);
-  pdf.text('Periode: '+(el('filterBulan').value || 'Semua Bulan'),14,y);
+  pdf.text(
+    'Periode: ' + (el('filterBulan').value || 'Semua Bulan'),
+    14,y
+  );
   y += 10;
-  pdf.text('Total Pemasukan: '+rupiah(inTotal),14,y);
+
+  pdf.text('Total Pemasukan: ' + rupiah(inTotal),14,y);
   y += 7;
-  pdf.text('Total Pengeluaran: '+rupiah(outTotal),14,y);
+  pdf.text('Total Pengeluaran: ' + rupiah(outTotal),14,y);
   y += 7;
-  pdf.text('Saldo Periode: '+rupiah(inTotal-outTotal),14,y);
+  pdf.text('Saldo Periode: ' + rupiah(inTotal-outTotal),14,y);
   y += 12;
 
   pdf.setFontSize(9);
@@ -433,12 +568,25 @@ function cetakPDF() {
     if(y > 275) {
       pdf.addPage();
       y = 20;
+
+      pdf.setFontSize(9);
+      pdf.text('Tanggal',14,y);
+      pdf.text('Keterangan',43,y);
+      pdf.text('Jenis',115,y);
+      pdf.text('Nominal',150,y);
+      y += 7;
     }
-    const desc = pdf.splitTextToSize(t.keterangan,65);
-    pdf.text(t.tanggal,14,y);
+
+    const desc = pdf.splitTextToSize(
+      String(t.keterangan || ''),
+      65
+    );
+
+    pdf.text(String(t.tanggal || ''),14,y);
     pdf.text(desc,43,y);
-    pdf.text(t.jenis,115,y);
+    pdf.text(String(t.jenis || ''),115,y);
     pdf.text(rupiah(t.nominal),150,y);
+
     y += Math.max(7,desc.length*5);
   });
 
