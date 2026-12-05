@@ -227,8 +227,19 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
         <label for="tanggal">Tanggal</label>
         <input type="date" id="tanggal" required>
         <label for="nama">Nama Siswa</label>
-        <input type="text" id="nama" maxlength="100"
-          placeholder="Masukkan nama siswa" required>
+        <input
+          type="text"
+          id="nama"
+          maxlength="100"
+          list="daftarNamaSiswa"
+          placeholder="Masukkan nama siswa"
+          autocomplete="off"
+          required
+        >
+        <datalist id="daftarNamaSiswa"></datalist>
+        <small id="petunjukNama" style="display:block;color:#64748b;margin-top:-8px;margin-bottom:12px">
+          Pilih nama siswa dari daftar untuk transaksi pengeluaran.
+        </small>
         <label for="jenis">Jenis Transaksi</label>
         <select id="jenis" required>
           <option value="Pemasukan">Pemasukan</option>
@@ -269,6 +280,50 @@ let transactions = [];
 let adminCode = '';
 let isAdmin = false;
 
+// =====================================================
+// DAFTAR NAMA SISWA KELAS 1A
+// Ganti contoh nama di bawah dengan nama siswa sebenarnya.
+// Tambahkan nama baru dengan format: "Nama Siswa",
+// =====================================================
+const DAFTAR_NAMA_SISWA = [
+  "Ahmad Akbar Rayyan Al Farizki",
+"Alifa",
+"Andini Aprillia",
+"Annisa Khumaira Setiawan",
+"Auliya Fatilani Sagara",
+"Hanny Humairah",
+"Ikmal Wijaya",
+"M. Al Fathar Akbar",
+"M. Al Khafi",
+"M. Gibran Alfarizky",
+"M. Ibnu Rizal Afiyansah",
+"M. Ulul Azmi",
+"M. Adzra Pradipta",
+"M. Al Faqeeh",
+"M. Bimo Wicaksono",
+"M. Farhan",
+"M. Al Hafiz",
+"M. Kalandra Pratama",
+"M. Rafif Afkari",
+"M. Rayndra Prayoga Setyo",
+"M. Zaki Alvaro",
+"M. Rayhan Prayoga",
+"Nadhifa Aghniya Bahira",
+"Nazwa Anum Pratama",
+"Nindia Safitri",
+"Rahul Aullah Rahamadon",
+"Rizka Salsabila",
+"Sabita Nur Azhura",
+"Siti Ainuha Suraiya",
+"Siti Hilmi Yatus Sarifah",
+"Siti Hilyatul Aulia",
+"Siti Nakia Oktavia",
+"Siti Sahlatul Makiyah",
+"Sri Inayah",
+"Vania Putri",
+"Zaskia Nurlelah"
+];
+
 const rupiah = n => new Intl.NumberFormat('id-ID',{
   style:'currency',
   currency:'IDR',
@@ -307,6 +362,34 @@ function escapeHTML(value) {
     '"':'&quot;',
     "'":'&#39;'
   }[c]));
+}
+
+// Mengisi pilihan nama siswa dari daftar yang ditulis di index.html.
+function updateNameSuggestions() {
+  const names = [...new Set(
+    DAFTAR_NAMA_SISWA
+      .map(name => String(name || '').trim())
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, 'id'));
+
+  el('daftarNamaSiswa').innerHTML = names
+    .map(name => `<option value="${escapeHTML(name)}"></option>`)
+    .join('');
+}
+
+// Pengeluaran wajib memilih nama yang sudah ada di daftar.
+// Pemasukan tetap boleh mengetik nama secara manual.
+function updateNameField() {
+  const isExpense = el('jenis').value === 'Pengeluaran';
+  const nama = el('nama');
+
+  nama.placeholder = isExpense
+    ? 'Ketik huruf awal nama siswa...'
+    : 'Masukkan nama siswa';
+
+  el('petunjukNama').textContent = isExpense
+    ? 'Pengeluaran: ketik nama lalu pilih nama siswa dari daftar.'
+    : 'Pemasukan: nama dapat diketik secara manual.';
 }
 
 /**
@@ -513,7 +596,10 @@ function resetForm() {
   el('editId').value = '';
   el('formTitle').textContent = 'Tambah Transaksi';
   el('tanggal').value = new Date().toLocaleDateString('en-CA');
+  updateNameField();
 }
+
+el('jenis').addEventListener('change', updateNameField);
 
 el('formTransaksi').addEventListener('submit',async e => {
   e.preventDefault();
@@ -523,13 +609,42 @@ el('formTransaksi').addEventListener('submit',async e => {
     return;
   }
 
+  const namaInput = el('nama').value.trim();
+  const jenisInput = el('jenis').value;
+  const editId = el('editId').value;
+
+  // Untuk pengeluaran baru, nama harus dipilih dari daftar di index.html.
+  // Saat mengedit, nama lama tetap boleh dipertahankan meskipun sudah
+  // tidak tercantum di daftar, agar transaksi lama tetap bisa diperbarui.
+  if (jenisInput === 'Pengeluaran') {
+    const namaTerdaftar = DAFTAR_NAMA_SISWA.some(name =>
+      String(name).trim().toLocaleLowerCase('id-ID') ===
+      namaInput.toLocaleLowerCase('id-ID')
+    );
+
+    const transaksiLama = editId
+      ? transactions.find(t => String(t.id) === String(editId))
+      : null;
+
+    const namaLamaTidakBerubah = transaksiLama &&
+      String(transaksiLama.nama || '').trim().toLocaleLowerCase('id-ID') ===
+      namaInput.toLocaleLowerCase('id-ID');
+
+    if (!namaTerdaftar && !namaLamaTidakBerubah) {
+      el('message').textContent =
+        'Nama siswa untuk Pengeluaran harus dipilih dari daftar. Jika nama belum ada, tambahkan dahulu pada DAFTAR_NAMA_SISWA di index.html.';
+      el('nama').focus();
+      return;
+    }
+  }
+
   const data = {
-    id:el('editId').value,
-    tanggal:el('tanggal').value,
-    nama:el('nama').value.trim(),
-    jenis:el('jenis').value,
-    keterangan:el('keterangan').value,
-    nominal:Number(el('nominal').value)
+    id: editId,
+    tanggal: el('tanggal').value,
+    nama: namaInput,
+    jenis: jenisInput,
+    keterangan: el('keterangan').value.trim(),
+    nominal: Number(el('nominal').value)
   };
 
   try {
@@ -564,6 +679,7 @@ function editItem(id) {
   el('keterangan').value = t.keterangan;
   el('nominal').value = t.nominal;
   el('formTitle').textContent = 'Edit Transaksi';
+  updateNameField();
 
   window.scrollTo({
     top:document.body.scrollHeight,
@@ -673,88 +789,29 @@ function cetakPDF() {
   pdf.save('Laporan-Kas-Kelas-1A.pdf');
 }
 
+updateNameSuggestions();
 resetForm();
 loadData();
 </script>
-</body>
-</html>
 
-
-
-
-
-
-</script>
-<!-- Anti Klik Kanan -->
+<!-- Nonaktifkan klik kanan (bukan pengamanan data) -->
 <script>
   document.addEventListener("contextmenu", e => e.preventDefault());
 </script>
 
-<!-- Block Keys -->
+<!-- Batasi beberapa pintasan keyboard -->
 <script>
   document.onkeydown = function (e) {
-    // F12
     if (e.key === "F12") return false;
-
-    // Ctrl+Shift+I / J / C
-    if (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key)) {
-      return false;
-    }
-
-    // Ctrl+U (View Source)
-    if (e.ctrlKey && (e.key === "u" || e.key === "U")) {
-      return false;
-    }
-
-    // Ctrl+S (Save)
-    if (e.ctrlKey && (e.key === "s" || e.key === "S")) {
-      return false;
-    }
-
-    // Ctrl+P (Print)
-    if (e.ctrlKey && (e.key === "p" || e.key === "P")) {
-      return false;
-    }
-    // Ctrl+A (All)
-    if (e.ctrlKey && (e.key === "a" || e.key === "A")) {
-      return false;
-    }
-
+    if (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key)) return false;
+    if (e.ctrlKey && ["u", "U", "s", "S"].includes(e.key)) return false;
   };
 </script>
 
-<!-- Anti Drag -->
+<!-- Nonaktifkan drag -->
 <script>
   document.addEventListener("dragstart", e => e.preventDefault());
 </script>
 
-<!-- Anti Inspect Element + Anti Debug Mode -->
-<script>
-(function() {
-  const element = new Image();
-  Object.defineProperty(element, 'id', {
-    get: function() {
-      window.location.href = "about:blank"; // Auto-close halaman
-    }
-  });
-
-  setInterval(() => {
-    console.log(element);
-  }, 1000);
-})();
-</script>
-
-<!-- Detect DevTools via Dimensions -->
-<script>
-setInterval(function() {
-  if (window.outerHeight - window.innerHeight > 200 ||
-      window.outerWidth - window.innerWidth > 200) {
-    window.location.href = "about:blank";
-  }
-}, 800);
-</script>
-
-<!-- JS Code Obfuscation (ringan) -->
-<script>
-  (function(_0xabc1){var _0x12f3=["\x64\x65\x76\x74\x6F\x6F\x6C\x73","\x6C\x6F\x67"];console[_0x12f3[1]](_0x12f3[0]);})(this);
-</script>
+</body>
+</html>
