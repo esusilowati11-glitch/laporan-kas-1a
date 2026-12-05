@@ -232,12 +232,12 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
           id="nama"
           maxlength="100"
           list="daftarNamaSiswa"
-          placeholder="Masukkan nama siswa"
+          placeholder="Ketik lalu pilih nama siswa dari daftar"
           autocomplete="off"
         >
         <datalist id="daftarNamaSiswa"></datalist>
         <small id="petunjukNama" style="display:block;color:#64748b;margin-top:-8px;margin-bottom:12px">
-          Pilih nama siswa dari daftar untuk transaksi pengeluaran.
+          Pemasukan: pilih nama siswa dari daftar. Pengeluaran: nama boleh diketik bebas atau dikosongkan.
         </small>
         <label for="jenis">Jenis Transaksi</label>
         <select id="jenis" required>
@@ -376,20 +376,25 @@ function updateNameSuggestions() {
     .join('');
 }
 
-// Nama siswa wajib untuk Pemasukan, tetapi opsional untuk Pengeluaran.
-// Jika nama Pengeluaran diisi, nama tetap harus dipilih dari daftar.
+// Pemasukan: wajib memilih nama dari dropdown daftar siswa.
+// Pengeluaran: nama opsional dan boleh diketik bebas tanpa dropdown.
 function updateNameField() {
   const isExpense = el('jenis').value === 'Pengeluaran';
   const nama = el('nama');
 
   nama.required = !isExpense;
-  nama.placeholder = isExpense
-    ? 'Opsional — ketik untuk mencari nama siswa...'
-    : 'Masukkan nama siswa';
 
-  el('petunjukNama').textContent = isExpense
-    ? 'Pengeluaran: nama siswa boleh dikosongkan. Jika diisi, pilih dari daftar.'
-    : 'Pemasukan: nama siswa wajib diisi, boleh diketik secara manual.';
+  if (isExpense) {
+    nama.removeAttribute('list');
+    nama.placeholder = 'Opsional — ketik nama bebas atau kosongkan';
+    el('petunjukNama').textContent =
+      'Pengeluaran: nama boleh dikosongkan atau diketik bebas.';
+  } else {
+    nama.setAttribute('list', 'daftarNamaSiswa');
+    nama.placeholder = 'Ketik lalu pilih nama siswa dari daftar';
+    el('petunjukNama').textContent =
+      'Pemasukan: wajib memilih nama siswa dari daftar.';
+  }
 }
 
 /**
@@ -613,31 +618,23 @@ el('formTransaksi').addEventListener('submit',async e => {
   const jenisInput = el('jenis').value;
   const editId = el('editId').value;
 
-  // Nama Pengeluaran boleh kosong.
-  // Jika diisi, nama harus berasal dari daftar di index.html.
-  // Nama lama yang tidak berubah tetap diizinkan saat mengedit transaksi.
-  if (jenisInput === 'Pengeluaran' && namaInput !== '') {
-    const namaTerdaftar = DAFTAR_NAMA_SISWA.some(name =>
+  // Pemasukan wajib memilih nama yang terdaftar.
+  if (jenisInput === 'Pemasukan') {
+    const namaTerdaftar = DAFTAR_NAMA_SISWA.find(name =>
       String(name).trim().toLocaleLowerCase('id-ID') ===
       namaInput.toLocaleLowerCase('id-ID')
     );
 
-    const transaksiLama = editId
-      ? transactions.find(t => String(t.id) === String(editId))
-      : null;
-
-    const namaLamaTidakBerubah = transaksiLama &&
-      String(transaksiLama.nama || '').trim().toLocaleLowerCase('id-ID') ===
-      namaInput.toLocaleLowerCase('id-ID');
-
-    if (!namaTerdaftar && !namaLamaTidakBerubah) {
+    if (!namaTerdaftar) {
       el('message').textContent =
-        'Jika Nama Siswa diisi pada Pengeluaran, pilih nama dari daftar. Jika tidak diperlukan, kosongkan saja.';
+        'Untuk Pemasukan, silakan pilih nama siswa dari daftar.';
       el('nama').focus();
       return;
     }
   }
 
+  // Pengeluaran tidak memerlukan nama siswa.
+  // Jika nama diisi, teks apa pun diperbolehkan.
   const data = {
     id: editId,
     tanggal: el('tanggal').value,
