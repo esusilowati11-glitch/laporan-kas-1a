@@ -234,7 +234,6 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
           list="daftarNamaSiswa"
           placeholder="Masukkan nama siswa"
           autocomplete="off"
-          required
         >
         <datalist id="daftarNamaSiswa"></datalist>
         <small id="petunjukNama" style="display:block;color:#64748b;margin-top:-8px;margin-bottom:12px">
@@ -377,19 +376,20 @@ function updateNameSuggestions() {
     .join('');
 }
 
-// Pengeluaran wajib memilih nama yang sudah ada di daftar.
-// Pemasukan tetap boleh mengetik nama secara manual.
+// Nama siswa wajib untuk Pemasukan, tetapi opsional untuk Pengeluaran.
+// Jika nama Pengeluaran diisi, nama tetap harus dipilih dari daftar.
 function updateNameField() {
   const isExpense = el('jenis').value === 'Pengeluaran';
   const nama = el('nama');
 
+  nama.required = !isExpense;
   nama.placeholder = isExpense
-    ? 'Ketik huruf awal nama siswa...'
+    ? 'Opsional — ketik untuk mencari nama siswa...'
     : 'Masukkan nama siswa';
 
   el('petunjukNama').textContent = isExpense
-    ? 'Pengeluaran: ketik nama lalu pilih nama siswa dari daftar.'
-    : 'Pemasukan: nama dapat diketik secara manual.';
+    ? 'Pengeluaran: nama siswa boleh dikosongkan. Jika diisi, pilih dari daftar.'
+    : 'Pemasukan: nama siswa wajib diisi, boleh diketik secara manual.';
 }
 
 /**
@@ -613,10 +613,10 @@ el('formTransaksi').addEventListener('submit',async e => {
   const jenisInput = el('jenis').value;
   const editId = el('editId').value;
 
-  // Untuk pengeluaran baru, nama harus dipilih dari daftar di index.html.
-  // Saat mengedit, nama lama tetap boleh dipertahankan meskipun sudah
-  // tidak tercantum di daftar, agar transaksi lama tetap bisa diperbarui.
-  if (jenisInput === 'Pengeluaran') {
+  // Nama Pengeluaran boleh kosong.
+  // Jika diisi, nama harus berasal dari daftar di index.html.
+  // Nama lama yang tidak berubah tetap diizinkan saat mengedit transaksi.
+  if (jenisInput === 'Pengeluaran' && namaInput !== '') {
     const namaTerdaftar = DAFTAR_NAMA_SISWA.some(name =>
       String(name).trim().toLocaleLowerCase('id-ID') ===
       namaInput.toLocaleLowerCase('id-ID')
@@ -632,7 +632,7 @@ el('formTransaksi').addEventListener('submit',async e => {
 
     if (!namaTerdaftar && !namaLamaTidakBerubah) {
       el('message').textContent =
-        'Nama siswa untuk Pengeluaran harus dipilih dari daftar. Jika nama belum ada, tambahkan dahulu pada DAFTAR_NAMA_SISWA di index.html.';
+        'Jika Nama Siswa diisi pada Pengeluaran, pilih nama dari daftar. Jika tidak diperlukan, kosongkan saja.';
       el('nama').focus();
       return;
     }
