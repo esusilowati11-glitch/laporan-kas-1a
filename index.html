@@ -1,10 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kas Kelas 1A</title>
+
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
 <style>
 :root {
   --navy:#991b1b;
@@ -13,55 +16,65 @@
   --red:#dc2626;
   --bg:#f1f5f9;
 }
+
 * { box-sizing:border-box }
+
 body {
   margin:0;
   font-family:Arial,sans-serif;
   background:var(--bg);
   color:#1e293b;
 }
+
 header {
   background:var(--navy);
   color:white;
   padding:22px 24px;
 }
+
 .site-header {
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:18px;
 }
-.header-brand h1 { margin:0 0 7px;font-size:25px }
-.header-brand p { margin:0;color:#fee2e2;font-size:13px }
+
+.header-brand h1 {
+  margin:0 0 7px;
+  font-size:25px;
+}
+
+.header-brand p {
+  margin:0;
+  color:#fee2e2;
+  font-size:13px;
+}
+
 .header-clock {
   flex-shrink:0;
   text-align:right;
   line-height:1.45;
   color:#fff;
 }
+
 #headerTime {
   font-size:23px;
   font-weight:700;
   letter-spacing:1px;
   font-variant-numeric:tabular-nums;
 }
+
 #headerDate {
   color:#fee2e2;
   font-size:12px;
 }
-@media(max-width:520px) {
-  header { padding:18px 14px }
-  .site-header { gap:10px }
-  .header-brand h1 { font-size:19px }
-  .header-brand p { font-size:11px }
-  #headerTime { font-size:18px }
-  #headerDate { font-size:10px }
-}
+
 .container {
   max-width:950px;
   margin:auto;
   padding:18px;
 }
+
 .balance {
   background:linear-gradient(135deg,#7f1d1d,#ef4444);
   color:white;
@@ -70,24 +83,82 @@ header {
   margin-top:-4px;
   box-shadow:0 5px 18px #0001;
 }
+
 .balance small { opacity:.8 }
-.balance h2 { font-size:32px;margin:10px 0 0 }
+
+.balance h2 {
+  font-size:32px;
+  margin:10px 0 0;
+}
+
 .cards {
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:12px;
   margin:16px 0;
 }
+
 .card {
   background:white;
   border-radius:12px;
   padding:17px;
   box-shadow:0 2px 8px #00000008;
 }
+
 .card small { color:#64748b }
-.card h3 { margin:9px 0 0;font-size:19px }
+
+.card h3 {
+  margin:9px 0 0;
+  font-size:19px;
+}
+
 .income { color:var(--green) }
 .expense { color:var(--red) }
+
+/* CARD STATUS PEMBAYARAN SISWA */
+
+.unpaid-card {
+  grid-column:1 / -1;
+  border-left:5px solid #dc2626;
+  background:#fff7f7;
+}
+
+.unpaid-card h3 {
+  color:#dc2626;
+  font-size:28px;
+}
+
+.payment-info {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:8px;
+  font-size:12px;
+  color:#64748b;
+}
+
+.unpaid-card details {
+  margin-top:14px;
+  border-top:1px solid #fecaca;
+  padding-top:12px;
+}
+
+.unpaid-card summary {
+  cursor:pointer;
+  font-weight:bold;
+  color:#991b1b;
+  font-size:13px;
+}
+
+#daftarBelumBayar {
+  margin:12px 0 0;
+  padding-left:22px;
+  columns:2;
+  font-size:13px;
+  line-height:1.9;
+}
+
 .panel {
   background:white;
   padding:18px;
@@ -95,7 +166,9 @@ header {
   margin:15px 0;
   box-shadow:0 2px 8px #00000008;
 }
+
 .panel h3 { margin-top:0 }
+
 input,select {
   width:100%;
   padding:12px;
@@ -104,6 +177,7 @@ input,select {
   border-radius:8px;
   font-size:14px;
 }
+
 button {
   border:0;
   border-radius:8px;
@@ -111,43 +185,115 @@ button {
   cursor:pointer;
   font-weight:bold;
 }
+
 button:disabled {
   opacity:.6;
   cursor:not-allowed;
 }
-.primary { background:var(--blue);color:white }
-.success { background:var(--green);color:white }
-.danger { background:var(--red);color:white }
-.secondary { background:#e2e8f0;color:#334155 }
-.actions { display:flex;gap:8px;flex-wrap:wrap }
-table { width:100%;border-collapse:collapse;font-size:13px }
+
+.primary {
+  background:var(--blue);
+  color:white;
+}
+
+.success {
+  background:var(--green);
+  color:white;
+}
+
+.danger {
+  background:var(--red);
+  color:white;
+}
+
+.secondary {
+  background:#e2e8f0;
+  color:#334155;
+}
+
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
 th,td {
   padding:12px 9px;
   text-align:left;
   border-bottom:1px solid #e2e8f0;
 }
+
 th { background:#f8fafc }
+
 .table-wrap { overflow-x:auto }
+
 .tag {
   padding:5px 8px;
   border-radius:20px;
   font-size:11px;
   font-weight:bold;
 }
-.tag.in { background:#dcfce7;color:#166534 }
-.tag.out { background:#fee2e2;color:#991b1b }
+
+.tag.in {
+  background:#dcfce7;
+  color:#166534;
+}
+
+.tag.out {
+  background:#fee2e2;
+  color:#991b1b;
+}
+
 .hidden { display:none!important }
-#message { margin:10px 0;font-size:13px }
-footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
+
+#message {
+  margin:10px 0;
+  font-size:13px;
+}
+
+footer {
+  text-align:center;
+  padding:22px;
+  color:#64748b;
+  font-size:12px;
+}
+
+@media(max-width:520px) {
+  header { padding:18px 14px }
+
+  .site-header { gap:10px }
+
+  .header-brand h1 { font-size:19px }
+
+  .header-brand p { font-size:11px }
+
+  #headerTime { font-size:18px }
+
+  #headerDate { font-size:10px }
+}
+
 @media(max-width:500px) {
   .container { padding:12px }
+
   .cards { gap:9px }
+
   .card { padding:13px }
+
   .balance h2 { font-size:27px }
+
   th,td { padding:10px 7px }
+
+  #daftarBelumBayar { columns:1 }
 }
 </style>
 </head>
+
 <body>
 
 <header class="site-header">
@@ -155,6 +301,7 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
     <h1>🏫 KAS KELAS 1A</h1>
     <p>Laporan Keuangan dan Transparansi Uang Kas</p>
   </div>
+
   <div class="header-clock" aria-live="off">
     <div id="headerTime">00:00:00</div>
     <div id="headerDate">Memuat tanggal...</div>
@@ -163,35 +310,93 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
 
 <main class="container">
 
+  <!-- SALDO UTAMA -->
   <section class="balance">
     <small>SALDO KAS SAAT INI</small>
     <h2 id="saldo">Rp 0</h2>
     <small id="tanggalUpdate">Memuat data...</small>
   </section>
 
+  <!-- CARD KEUANGAN -->
   <section class="cards">
+
     <div class="card">
       <small>Total Pemasukan</small>
       <h3 class="income" id="pemasukan">Rp 0</h3>
     </div>
+
     <div class="card">
       <small>Total Pengeluaran</small>
       <h3 class="expense" id="pengeluaran">Rp 0</h3>
     </div>
+
   </section>
 
-  <section class="panel">
-    <h3>📊 Riwayat Transaksi</h3>
-    <div class="actions">
-      <input type="month" id="filterBulan" style="max-width:190px">
-      <button class="secondary" onclick="resetFilter()">Reset Filter</button>
-      <button class="success" onclick="cetakPDF()">Cetak PDF</button>
+  <!-- CARD STATUS PEMBAYARAN BULANAN -->
+  <section class="cards">
+
+    <div class="card unpaid-card">
+
+      <small>STATUS PEMBAYARAN KAS BULANAN</small>
+
+      <h3 id="belumBayarCount">0 Siswa</h3>
+
+      <div class="payment-info">
+        <span id="periodePembayaran">Periode: -</span>
+        <span id="sudahBayarInfo">Sudah bayar: 0 siswa</span>
+      </div>
+
+      <details>
+        <summary>
+          Lihat daftar siswa yang belum membayar
+        </summary>
+
+        <ul id="daftarBelumBayar">
+          <li>Memuat data...</li>
+        </ul>
+      </details>
+
     </div>
-    <input type="search" id="searchNama"
+
+  </section>
+
+  <!-- RIWAYAT TRANSAKSI -->
+  <section class="panel">
+
+    <h3>📊 Riwayat Transaksi</h3>
+
+    <div class="actions">
+
+      <input
+        type="month"
+        id="filterBulan"
+        style="max-width:190px"
+      >
+
+      <button class="secondary" onclick="resetFilter()">
+        Reset Filter
+      </button>
+
+      <button class="success" onclick="cetakPDF()">
+        Cetak PDF
+      </button>
+
+    </div>
+
+    <input
+      type="search"
+      id="searchNama"
       placeholder="Cari berdasarkan nama siswa..."
-      aria-label="Cari berdasarkan nama siswa">
-    <p id="jumlahData" style="font-size:12px;color:#64748b"></p>
+      aria-label="Cari berdasarkan nama siswa"
+    >
+
+    <p
+      id="jumlahData"
+      style="font-size:12px;color:#64748b"
+    ></p>
+
     <div class="table-wrap">
+
       <table>
         <thead>
           <tr>
@@ -202,31 +407,62 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
             <th>Nominal</th>
           </tr>
         </thead>
+
         <tbody id="daftarTransaksi">
-          <tr><td colspan="5">Memuat data...</td></tr>
+          <tr>
+            <td colspan="5">Memuat data...</td>
+          </tr>
         </tbody>
       </table>
+
     </div>
+
   </section>
 
+  <!-- PANEL ADMIN -->
   <section class="panel">
+
     <div class="actions">
+
       <h3 style="margin:0;flex:1">🔐 Pengelola</h3>
-      <button class="secondary" id="loginBtn" onclick="loginAdmin()">Admin</button>
-      <button class="secondary hidden" id="logoutBtn" onclick="logoutAdmin()">Keluar</button>
+
+      <button
+        class="secondary"
+        id="loginBtn"
+        onclick="loginAdmin()"
+      >
+        Admin
+      </button>
+
+      <button
+        class="secondary hidden"
+        id="logoutBtn"
+        onclick="logoutAdmin()"
+      >
+        Keluar
+      </button>
+
     </div>
+
     <p style="font-size:12px;color:#64748b">
       Pengelolaan transaksi hanya untuk Admin.
     </p>
 
     <div id="adminArea" class="hidden">
+
       <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
+
       <h3 id="formTitle">Tambah Transaksi</h3>
+
       <form id="formTransaksi">
+
         <input type="hidden" id="editId">
+
         <label for="tanggal">Tanggal</label>
         <input type="date" id="tanggal" required>
+
         <label for="nama">Nama Siswa</label>
+
         <input
           type="text"
           id="nama"
@@ -235,31 +471,73 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
           placeholder="Ketik lalu pilih nama siswa dari daftar"
           autocomplete="off"
         >
+
         <datalist id="daftarNamaSiswa"></datalist>
-        <small id="petunjukNama" style="display:block;color:#64748b;margin-top:-8px;margin-bottom:12px">
-          Pemasukan: pilih nama siswa dari daftar. Pengeluaran: nama boleh diketik bebas atau dikosongkan.
+
+        <small
+          id="petunjukNama"
+          style="display:block;color:#64748b;margin-top:-8px;margin-bottom:12px"
+        >
+          Pemasukan: pilih nama siswa dari daftar.
+          Pengeluaran: nama boleh diketik bebas atau dikosongkan.
         </small>
+
         <label for="jenis">Jenis Transaksi</label>
+
         <select id="jenis" required>
           <option value="Pemasukan">Pemasukan</option>
           <option value="Pengeluaran">Pengeluaran</option>
         </select>
+
         <label for="keterangan">Keterangan</label>
-        <input type="text" id="keterangan" maxlength="200"
-          placeholder="Contoh: Iuran kas bulan Desember" required>
+
+        <input
+          type="text"
+          id="keterangan"
+          maxlength="200"
+          placeholder="Contoh: Iuran kas bulan Desember"
+          required
+        >
+
         <label for="nominal">Nominal (Rp)</label>
-        <input type="number" id="nominal" min="1" step="1"
-          placeholder="Contoh: 100000" required>
+
+        <input
+          type="number"
+          id="nominal"
+          min="1"
+          step="1"
+          placeholder="Contoh: 100000"
+          required
+        >
+
         <div class="actions">
-          <button class="primary" type="submit">Simpan Transaksi</button>
-          <button class="secondary" type="button" onclick="resetForm()">Batal</button>
+
+          <button class="primary" type="submit">
+            Simpan Transaksi
+          </button>
+
+          <button
+            class="secondary"
+            type="button"
+            onclick="resetForm()"
+          >
+            Batal
+          </button>
+
         </div>
+
       </form>
+
       <div id="message"></div>
+
       <h3>Kelola Transaksi</h3>
+
       <div id="adminList"></div>
+
     </div>
+
   </section>
+
 </main>
 
 <footer>
@@ -268,60 +546,65 @@ footer { text-align:center;padding:22px;color:#64748b;font-size:12px }
 </footer>
 
 <script>
-/*
- * PENTING:
- * Ganti URL di bawah dengan URL Web App Google Apps Script
- * yang berakhiran /exec.
- */
+
+/* =====================================================
+   KONFIGURASI GOOGLE APPS SCRIPT
+   ===================================================== */
+
 const API_URL = 'https://script.google.com/macros/s/AKfycbzNSRctOajlPDAsjghLNNeZ-yq3fgo0-IgWehFtFc0VFqhMJQh_2sKg1lP9eaOumjY/exec';
 
 let transactions = [];
 let adminCode = '';
 let isAdmin = false;
 
-// =====================================================
-// DAFTAR NAMA SISWA KELAS 1A
-// Ganti contoh nama di bawah dengan nama siswa sebenarnya.
-// Tambahkan nama baru dengan format: "Nama Siswa",
-// =====================================================
+
+/* =====================================================
+   DAFTAR NAMA SISWA KELAS 1A
+   ===================================================== */
+
 const DAFTAR_NAMA_SISWA = [
   "Ahmad Akbar Rayyan Al Farizki",
-"Alifa",
-"Andini Aprillia",
-"Annisa Khumaira Setiawan",
-"Auliya Fatilani Sagara",
-"Hanny Humairah",
-"Ikmal Wijaya",
-"M. Al Fathar Akbar",
-"M. Al Khafi",
-"M. Gibran Alfarizky",
-"M. Ibnu Rizal Afiyansah",
-"M. Ulul Azmi",
-"M. Adzra Pradipta",
-"M. Al Faqeeh",
-"M. Bimo Wicaksono",
-"M. Farhan",
-"M. Al Hafiz",
-"M. Kalandra Pratama",
-"M. Rafif Afkari",
-"M. Rayndra Prayoga Setyo",
-"M. Zaki Alvaro",
-"M. Rayhan Prayoga",
-"Nadhifa Aghniya Bahira",
-"Nazwa Anum Pratama",
-"Nindia Safitri",
-"Rahul Aullah Rahamadon",
-"Rizka Salsabila",
-"Sabita Nur Azhura",
-"Siti Ainuha Suraiya",
-"Siti Hilmi Yatus Sarifah",
-"Siti Hilyatul Aulia",
-"Siti Nakia Oktavia",
-"Siti Sahlatul Makiyah",
-"Sri Inayah",
-"Vania Putri",
-"Zaskia Nurlelah"
+  "Alifa",
+  "Andini Aprillia",
+  "Annisa Khumaira Setiawan",
+  "Auliya Fatilani Sagara",
+  "Hanny Humairah",
+  "Ikmal Wijaya",
+  "M. Al Fathar Akbar",
+  "M. Al Khafi",
+  "M. Gibran Alfarizky",
+  "M. Ibnu Rizal Afiyansah",
+  "M. Ulul Azmi",
+  "M. Adzra Pradipta",
+  "M. Al Faqeeh",
+  "M. Bimo Wicaksono",
+  "M. Farhan",
+  "M. Al Hafiz",
+  "M. Kalandra Pratama",
+  "M. Rafif Afkari",
+  "M. Rayndra Prayoga Setyo",
+  "M. Zaki Alvaro",
+  "M. Rayhan Prayoga",
+  "Nadhifa Aghniya Bahira",
+  "Nazwa Anum Pratama",
+  "Nindia Safitri",
+  "Rahul Aullah Rahamadon",
+  "Rizka Salsabila",
+  "Sabita Nur Azhura",
+  "Siti Ainuha Suraiya",
+  "Siti Hilmi Yatus Sarifah",
+  "Siti Hilyatul Aulia",
+  "Siti Nakia Oktavia",
+  "Siti Sahlatul Makiyah",
+  "Sri Inayah",
+  "Vania Putri",
+  "Zaskia Nurlelah"
 ];
+
+
+/* =====================================================
+   FUNGSI DASAR
+   ===================================================== */
 
 const rupiah = n => new Intl.NumberFormat('id-ID',{
   style:'currency',
@@ -331,483 +614,1082 @@ const rupiah = n => new Intl.NumberFormat('id-ID',{
 
 const el = id => document.getElementById(id);
 
-// Jam dan tanggal realtime pada pojok kanan header.
+
+/* =====================================================
+   JAM DAN TANGGAL REALTIME
+   ===================================================== */
+
 function updateHeaderClock() {
+
   const now = new Date();
 
-  el('headerTime').textContent = now.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  });
+  el('headerTime').textContent =
+    now.toLocaleTimeString('id-ID',{
+      hour:'2-digit',
+      minute:'2-digit',
+      second:'2-digit',
+      hour12:false
+    });
 
-  el('headerDate').textContent = now.toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric'
-  });
+  el('headerDate').textContent =
+    now.toLocaleDateString('id-ID',{
+      weekday:'long',
+      day:'2-digit',
+      month:'long',
+      year:'numeric'
+    });
 }
 
 updateHeaderClock();
-setInterval(updateHeaderClock, 1000);
+setInterval(updateHeaderClock,1000);
+
+
+/* =====================================================
+   PENGAMAN TAMPILAN HTML
+   ===================================================== */
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
+
+  return String(value ?? '').replace(/[&<>"']/g,c => ({
     '&':'&amp;',
     '<':'&lt;',
     '>':'&gt;',
     '"':'&quot;',
     "'":'&#39;'
   }[c]));
+
 }
 
-// Mengisi pilihan nama siswa dari daftar yang ditulis di index.html.
+
+/* =====================================================
+   DAFTAR PILIHAN NAMA SISWA
+   ===================================================== */
+
 function updateNameSuggestions() {
+
   const names = [...new Set(
     DAFTAR_NAMA_SISWA
       .map(name => String(name || '').trim())
       .filter(Boolean)
-  )].sort((a, b) => a.localeCompare(b, 'id'));
+  )].sort((a,b) => a.localeCompare(b,'id'));
 
-  el('daftarNamaSiswa').innerHTML = names
-    .map(name => `<option value="${escapeHTML(name)}"></option>`)
-    .join('');
+  el('daftarNamaSiswa').innerHTML =
+    names.map(name =>
+      `<option value="${escapeHTML(name)}"></option>`
+    ).join('');
+
 }
 
-// Pemasukan: wajib memilih nama dari dropdown daftar siswa.
-// Pengeluaran: nama opsional dan boleh diketik bebas tanpa dropdown.
+
+/* =====================================================
+   PENGATURAN INPUT NAMA BERDASARKAN JENIS TRANSAKSI
+   ===================================================== */
+
 function updateNameField() {
-  const isExpense = el('jenis').value === 'Pengeluaran';
+
+  const isExpense =
+    el('jenis').value === 'Pengeluaran';
+
   const nama = el('nama');
 
   nama.required = !isExpense;
 
-  if (isExpense) {
+  if(isExpense) {
+
     nama.removeAttribute('list');
-    nama.placeholder = 'Opsional — ketik nama bebas atau kosongkan';
+
+    nama.placeholder =
+      'Opsional — ketik nama bebas atau kosongkan';
+
     el('petunjukNama').textContent =
       'Pengeluaran: nama boleh dikosongkan atau diketik bebas.';
+
   } else {
-    nama.setAttribute('list', 'daftarNamaSiswa');
-    nama.placeholder = 'Ketik lalu pilih nama siswa dari daftar';
+
+    nama.setAttribute('list','daftarNamaSiswa');
+
+    nama.placeholder =
+      'Ketik lalu pilih nama siswa dari daftar';
+
     el('petunjukNama').textContent =
       'Pemasukan: wajib memilih nama siswa dari daftar.';
+
   }
+
 }
 
-/**
- * Menghubungkan frontend GitHub Pages ke Google Apps Script.
- * JSONP digunakan agar browser dapat mengakses Apps Script lintas domain.
- */
-function callServer(method, ...args) {
+
+/* =====================================================
+   MENGHUBUNGKAN FRONTEND KE GOOGLE APPS SCRIPT
+   ===================================================== */
+
+function callServer(method,...args) {
+
   return new Promise((resolve,reject) => {
-    if (!API_URL || API_URL.includes('MASUKKAN_URL')) {
-      reject(new Error('URL Google Apps Script belum diatur pada index.html.'));
+
+    if(!API_URL || API_URL.includes('MASUKKAN_URL')) {
+      reject(new Error(
+        'URL Google Apps Script belum diatur.'
+      ));
       return;
     }
 
-    const callbackName = 'gasCallback_' +
+    const callbackName =
+      'gasCallback_' +
       Date.now() + '_' +
       Math.random().toString(36).slice(2);
 
     const params = new URLSearchParams();
+
     params.set('action',method);
     params.set('callback',callbackName);
 
-    if (method === 'verifyAdmin') {
+    if(method === 'verifyAdmin') {
       params.set('code',args[0]);
     }
 
-    if (method === 'saveTransaction' ||
-        method === 'updateTransaction') {
+    if(
+      method === 'saveTransaction' ||
+      method === 'updateTransaction'
+    ) {
       params.set('data',JSON.stringify(args[0]));
       params.set('code',args[1]);
     }
 
-    if (method === 'deleteTransaction') {
+    if(method === 'deleteTransaction') {
       params.set('id',args[0]);
       params.set('code',args[1]);
     }
 
     const script = document.createElement('script');
+
     let finished = false;
 
     const cleanup = () => {
-      if (finished) return;
+
+      if(finished) return;
+
       finished = true;
+
       delete window[callbackName];
+
       script.remove();
+
     };
 
     const timeout = setTimeout(() => {
+
       cleanup();
-      reject(new Error('Koneksi ke server terputus atau waktu permintaan habis.'));
+
+      reject(new Error(
+        'Koneksi ke server terputus atau waktu permintaan habis.'
+      ));
+
     },20000);
 
     window[callbackName] = result => {
+
       clearTimeout(timeout);
+
       cleanup();
 
-      if (!result || result.success !== true) {
+      if(!result || result.success !== true) {
+
         reject(new Error(
           result && result.message
             ? result.message
             : 'Respons server tidak valid.'
         ));
+
         return;
       }
 
       resolve(result.data);
+
     };
 
     script.onerror = () => {
+
       clearTimeout(timeout);
+
       cleanup();
+
       reject(new Error(
         'Gagal menghubungi Google Apps Script. Periksa URL dan deployment Web App.'
       ));
+
     };
 
-    script.src = API_URL + '?' + params.toString();
+    script.src =
+      API_URL + '?' + params.toString();
+
     document.body.appendChild(script);
+
   });
+
 }
 
+
+/* =====================================================
+   MEMUAT DATA TRANSAKSI
+   ===================================================== */
+
 async function loadData() {
+
   el('daftarTransaksi').innerHTML =
     '<tr><td colspan="5">Memuat data...</td></tr>';
 
   try {
+
     transactions = await callServer('getTransactions');
+
     render();
+
   } catch(error) {
+
     el('daftarTransaksi').innerHTML =
       '<tr><td colspan="5">Gagal memuat data: ' +
-      escapeHTML(error.message) + '</td></tr>';
-    el('tanggalUpdate').textContent = 'Data belum berhasil dimuat.';
+      escapeHTML(error.message) +
+      '</td></tr>';
+
+    el('tanggalUpdate').textContent =
+      'Data belum berhasil dimuat.';
+
   }
+
 }
+
+
+/* =====================================================
+   FILTER TRANSAKSI
+   ===================================================== */
 
 function filteredData() {
+
   const month = el('filterBulan').value;
-  const searchName = el('searchNama').value.trim().toLocaleLowerCase('id-ID');
+
+  const searchName =
+    el('searchNama').value
+      .trim()
+      .toLocaleLowerCase('id-ID');
 
   return transactions.filter(t => {
-    const matchMonth = !month || t.tanggal.startsWith(month);
-    const matchName = !searchName ||
-      String(t.nama || '').toLocaleLowerCase('id-ID').includes(searchName);
+
+    const matchMonth =
+      !month ||
+      String(t.tanggal || '').startsWith(month);
+
+    const matchName =
+      !searchName ||
+      String(t.nama || '')
+        .toLocaleLowerCase('id-ID')
+        .includes(searchName);
 
     return matchMonth && matchName;
+
   });
+
 }
 
+
+/* =====================================================
+   FITUR BARU: STATUS PEMBAYARAN KAS BULANAN
+   ===================================================== */
+
+function updatePaymentStatus() {
+
+  /*
+   * Jika filter bulan kosong,
+   * gunakan bulan berjalan.
+   */
+  const month =
+    el('filterBulan').value ||
+    new Date().toLocaleDateString('en-CA').slice(0,7);
+
+
+  /*
+   * Ambil semua nama siswa yang sudah membayar
+   * pada bulan yang dipilih.
+   *
+   * Hanya transaksi Pemasukan yang dihitung.
+   */
+  const paidNames = new Set(
+
+    transactions
+      .filter(t =>
+        t.jenis === 'Pemasukan' &&
+        String(t.tanggal || '').startsWith(month)
+      )
+      .map(t =>
+        String(t.nama || '')
+          .trim()
+          .toLocaleLowerCase('id-ID')
+      )
+      .filter(Boolean)
+
+  );
+
+
+  /*
+   * Ambil daftar nama siswa.
+   * Menghindari nama ganda.
+   */
+  const students = [...new Set(
+
+    DAFTAR_NAMA_SISWA
+      .map(name => String(name || '').trim())
+      .filter(Boolean)
+
+  )];
+
+
+  /*
+   * Pisahkan siswa yang belum membayar.
+   */
+  const unpaidStudents = students.filter(name =>
+
+    !paidNames.has(
+      name.toLocaleLowerCase('id-ID')
+    )
+
+  );
+
+
+  /*
+   * Hitung siswa yang sudah membayar.
+   */
+  const paidCount =
+    students.length - unpaidStudents.length;
+
+
+  /*
+   * Format bulan dan tahun.
+   */
+  const [year,monthNumber] = month.split('-');
+
+  const periode = new Date(
+    Number(year),
+    Number(monthNumber) - 1,
+    1
+  ).toLocaleDateString('id-ID',{
+    month:'long',
+    year:'numeric'
+  });
+
+
+  /*
+   * Tampilkan jumlah siswa.
+   */
+  el('belumBayarCount').textContent =
+    unpaidStudents.length + ' Siswa';
+
+  el('periodePembayaran').textContent =
+    'Periode: ' + periode;
+
+  el('sudahBayarInfo').textContent =
+    'Sudah bayar: ' +
+    paidCount +
+    ' dari ' +
+    students.length +
+    ' siswa';
+
+
+  /*
+   * Tampilkan daftar nama yang belum membayar.
+   */
+  el('daftarBelumBayar').innerHTML =
+
+    unpaidStudents.length
+
+      ? unpaidStudents.map(name =>
+          `<li>${escapeHTML(name)}</li>`
+        ).join('')
+
+      : '<li>Semua siswa sudah membayar! 🎉</li>';
+
+}
+
+
+/* =====================================================
+   RENDER DASHBOARD
+   ===================================================== */
+
 function render() {
+
   const totalIn = transactions
     .filter(t => t.jenis === 'Pemasukan')
-    .reduce((s,t) => s + Number(t.nominal || 0),0);
+    .reduce((s,t) =>
+      s + Number(t.nominal || 0),0
+    );
 
   const totalOut = transactions
     .filter(t => t.jenis === 'Pengeluaran')
-    .reduce((s,t) => s + Number(t.nominal || 0),0);
+    .reduce((s,t) =>
+      s + Number(t.nominal || 0),0
+    );
 
-  el('saldo').textContent = rupiah(totalIn-totalOut);
-  el('pemasukan').textContent = rupiah(totalIn);
-  el('pengeluaran').textContent = rupiah(totalOut);
+
+  /*
+   * Perhitungan saldo.
+   */
+  el('saldo').textContent =
+    rupiah(totalIn-totalOut);
+
+  el('pemasukan').textContent =
+    rupiah(totalIn);
+
+  el('pengeluaran').textContent =
+    rupiah(totalOut);
+
   el('tanggalUpdate').textContent =
-    'Pembaruan: ' + new Date().toLocaleString('id-ID');
+    'Pembaruan: ' +
+    new Date().toLocaleString('id-ID');
 
+
+  /*
+   * UPDATE CARD PEMBAYARAN BULANAN.
+   */
+  updatePaymentStatus();
+
+
+  /*
+   * Render riwayat transaksi.
+   */
   const data = filteredData();
+
   el('jumlahData').textContent =
     data.length + ' transaksi ditemukan';
 
-  el('daftarTransaksi').innerHTML = data.length
-    ? data.map(t => `
-      <tr>
-        <td>${escapeHTML(t.tanggal)}</td>
-        <td>${escapeHTML(t.nama || '')}</td>
-        <td>${escapeHTML(t.keterangan)}</td>
-        <td>
-          <span class="tag ${t.jenis === 'Pemasukan'?'in':'out'}">
-            ${escapeHTML(t.jenis)}
-          </span>
-        </td>
-        <td>${rupiah(t.nominal)}</td>
-      </tr>
-    `).join('')
-    : '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+  el('daftarTransaksi').innerHTML =
 
+    data.length
+
+      ? data.map(t => `
+
+        <tr>
+
+          <td>${escapeHTML(t.tanggal)}</td>
+
+          <td>${escapeHTML(t.nama || '')}</td>
+
+          <td>${escapeHTML(t.keterangan)}</td>
+
+          <td>
+            <span class="tag ${
+              t.jenis === 'Pemasukan' ? 'in' : 'out'
+            }">
+              ${escapeHTML(t.jenis)}
+            </span>
+          </td>
+
+          <td>${rupiah(t.nominal)}</td>
+
+        </tr>
+
+      `).join('')
+
+      : '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+
+
+  /*
+   * Jika Admin login, tampilkan pengelolaan transaksi.
+   */
   if(isAdmin) {
     renderAdmin();
   }
+
 }
+
+
+/* =====================================================
+   DAFTAR KELOLA TRANSAKSI ADMIN
+   ===================================================== */
 
 function renderAdmin() {
-  el('adminList').innerHTML = filteredData().map(t => `
-    <div style="padding:12px 0;border-bottom:1px solid #e2e8f0">
-      <b>${escapeHTML(t.nama || '')}</b><br>
-      ${escapeHTML(t.keterangan)}<br>
-      <small>
-        ${escapeHTML(t.tanggal)} ·
-        ${escapeHTML(t.jenis)} ·
-        ${rupiah(t.nominal)}
-      </small>
-      <div class="actions" style="margin-top:8px">
-        <button class="primary"
-          onclick="editItem('${escapeHTML(t.id)}')">Edit</button>
-        <button class="danger"
-          onclick="deleteItem('${escapeHTML(t.id)}')">Hapus</button>
+
+  el('adminList').innerHTML =
+
+    filteredData().map(t => `
+
+      <div style="padding:12px 0;border-bottom:1px solid #e2e8f0">
+
+        <b>${escapeHTML(t.nama || '')}</b><br>
+
+        ${escapeHTML(t.keterangan)}<br>
+
+        <small>
+          ${escapeHTML(t.tanggal)} ·
+          ${escapeHTML(t.jenis)} ·
+          ${rupiah(t.nominal)}
+        </small>
+
+        <div class="actions" style="margin-top:8px">
+
+          <button
+            class="primary"
+            onclick="editItem('${escapeHTML(t.id)}')"
+          >
+            Edit
+          </button>
+
+          <button
+            class="danger"
+            onclick="deleteItem('${escapeHTML(t.id)}')"
+          >
+            Hapus
+          </button>
+
+        </div>
+
       </div>
-    </div>
-  `).join('') || '<p>Tidak ada transaksi.</p>';
+
+    `).join('') || '<p>Tidak ada transaksi.</p>';
+
 }
 
+
+/* =====================================================
+   LOGIN ADMIN
+   ===================================================== */
+
 async function loginAdmin() {
-  const code = prompt('Masukkan kode rahasia Admin:');
+
+  const code = prompt(
+    'Masukkan kode rahasia Admin:'
+  );
+
   if(!code) return;
 
   try {
+
     await callServer('verifyAdmin',code);
 
     adminCode = code;
+
     isAdmin = true;
 
     el('adminArea').classList.remove('hidden');
+
     el('loginBtn').classList.add('hidden');
+
     el('logoutBtn').classList.remove('hidden');
-    el('message').textContent = 'Berhasil masuk sebagai Admin.';
+
+    el('message').textContent =
+      'Berhasil masuk sebagai Admin.';
 
     render();
 
   } catch(error) {
+
     alert(error.message);
+
   }
+
 }
 
+
+/* =====================================================
+   LOGOUT ADMIN
+   ===================================================== */
+
 function logoutAdmin() {
+
   adminCode = '';
+
   isAdmin = false;
 
   el('adminArea').classList.add('hidden');
+
   el('loginBtn').classList.remove('hidden');
+
   el('logoutBtn').classList.add('hidden');
 
   resetForm();
+
 }
+
+
+/* =====================================================
+   RESET FORM TRANSAKSI
+   ===================================================== */
 
 function resetForm() {
+
   el('formTransaksi').reset();
+
   el('editId').value = '';
-  el('formTitle').textContent = 'Tambah Transaksi';
-  el('tanggal').value = new Date().toLocaleDateString('en-CA');
+
+  el('formTitle').textContent =
+    'Tambah Transaksi';
+
+  el('tanggal').value =
+    new Date().toLocaleDateString('en-CA');
+
   updateNameField();
+
 }
 
-el('jenis').addEventListener('change', updateNameField);
 
-el('formTransaksi').addEventListener('submit',async e => {
-  e.preventDefault();
+/* =====================================================
+   PERUBAHAN JENIS TRANSAKSI
+   ===================================================== */
 
-  if(!isAdmin) {
-    alert('Silakan login sebagai Admin.');
-    return;
-  }
+el('jenis').addEventListener(
+  'change',
+  updateNameField
+);
 
-  const namaInput = el('nama').value.trim();
-  const jenisInput = el('jenis').value;
-  const editId = el('editId').value;
 
-  // Pemasukan wajib memilih nama yang terdaftar.
-  if (jenisInput === 'Pemasukan') {
-    const namaTerdaftar = DAFTAR_NAMA_SISWA.find(name =>
-      String(name).trim().toLocaleLowerCase('id-ID') ===
-      namaInput.toLocaleLowerCase('id-ID')
-    );
+/* =====================================================
+   SIMPAN DAN UPDATE TRANSAKSI
+   ===================================================== */
 
-    if (!namaTerdaftar) {
-      el('message').textContent =
-        'Untuk Pemasukan, silakan pilih nama siswa dari daftar.';
-      el('nama').focus();
+el('formTransaksi').addEventListener(
+  'submit',
+  async e => {
+
+    e.preventDefault();
+
+    if(!isAdmin) {
+
+      alert('Silakan login sebagai Admin.');
+
       return;
+
     }
+
+    const namaInput =
+      el('nama').value.trim();
+
+    const jenisInput =
+      el('jenis').value;
+
+    const editId =
+      el('editId').value;
+
+
+    /*
+     * Pemasukan wajib menggunakan nama
+     * yang tersedia dalam daftar siswa.
+     */
+    if(jenisInput === 'Pemasukan') {
+
+      const namaTerdaftar =
+        DAFTAR_NAMA_SISWA.find(name =>
+
+          String(name).trim()
+            .toLocaleLowerCase('id-ID') ===
+          namaInput.toLocaleLowerCase('id-ID')
+
+        );
+
+      if(!namaTerdaftar) {
+
+        el('message').textContent =
+          'Untuk Pemasukan, silakan pilih nama siswa dari daftar.';
+
+        el('nama').focus();
+
+        return;
+
+      }
+
+    }
+
+
+    /*
+     * Pengeluaran boleh menggunakan nama bebas
+     * atau dikosongkan.
+     */
+    const data = {
+
+      id:editId,
+
+      tanggal:el('tanggal').value,
+
+      nama:namaInput,
+
+      jenis:jenisInput,
+
+      keterangan:el('keterangan').value.trim(),
+
+      nominal:Number(el('nominal').value)
+
+    };
+
+
+    try {
+
+      const editing = Boolean(data.id);
+
+      await callServer(
+
+        editing
+          ? 'updateTransaction'
+          : 'saveTransaction',
+
+        data,
+
+        adminCode
+
+      );
+
+
+      el('message').textContent = editing
+
+        ? 'Transaksi berhasil diperbarui.'
+
+        : 'Transaksi berhasil disimpan.';
+
+
+      resetForm();
+
+      /*
+       * Memuat ulang transaksi dan
+       * memperbarui card pembayaran.
+       */
+      await loadData();
+
+
+    } catch(error) {
+
+      el('message').textContent =
+        error.message;
+
+    }
+
   }
 
-  // Pengeluaran tidak memerlukan nama siswa.
-  // Jika nama diisi, teks apa pun diperbolehkan.
-  const data = {
-    id: editId,
-    tanggal: el('tanggal').value,
-    nama: namaInput,
-    jenis: jenisInput,
-    keterangan: el('keterangan').value.trim(),
-    nominal: Number(el('nominal').value)
-  };
+);
 
-  try {
-    const editing = Boolean(data.id);
 
-    await callServer(
-      editing ? 'updateTransaction' : 'saveTransaction',
-      data,
-      adminCode
-    );
-
-    el('message').textContent = editing
-      ? 'Transaksi berhasil diperbarui.'
-      : 'Transaksi berhasil disimpan.';
-
-    resetForm();
-    await loadData();
-
-  } catch(error) {
-    el('message').textContent = error.message;
-  }
-});
+/* =====================================================
+   EDIT TRANSAKSI
+   ===================================================== */
 
 function editItem(id) {
-  const t = transactions.find(x => x.id === id);
+
+  const t = transactions.find(
+    x => x.id === id
+  );
+
   if(!t || !isAdmin) return;
 
   el('editId').value = t.id;
+
   el('tanggal').value = t.tanggal;
+
   el('nama').value = t.nama || '';
+
   el('jenis').value = t.jenis;
+
   el('keterangan').value = t.keterangan;
+
   el('nominal').value = t.nominal;
-  el('formTitle').textContent = 'Edit Transaksi';
+
+  el('formTitle').textContent =
+    'Edit Transaksi';
+
   updateNameField();
 
   window.scrollTo({
     top:document.body.scrollHeight,
     behavior:'smooth'
   });
+
 }
 
+
+/* =====================================================
+   HAPUS TRANSAKSI
+   ===================================================== */
+
 async function deleteItem(id) {
-  if(!isAdmin ||
-     !confirm('Yakin ingin menghapus transaksi ini?')) {
+
+  if(
+    !isAdmin ||
+    !confirm('Yakin ingin menghapus transaksi ini?')
+  ) {
     return;
   }
 
   try {
-    await callServer('deleteTransaction',id,adminCode);
+
+    await callServer(
+      'deleteTransaction',
+      id,
+      adminCode
+    );
+
     await loadData();
+
     alert('Transaksi berhasil dihapus.');
 
   } catch(error) {
+
     alert(error.message);
+
   }
+
 }
+
+
+/* =====================================================
+   RESET FILTER
+   ===================================================== */
 
 function resetFilter() {
+
   el('filterBulan').value = '';
+
   el('searchNama').value = '';
+
   render();
+
 }
 
-el('filterBulan').addEventListener('change',render);
-el('searchNama').addEventListener('input',render);
+
+/* =====================================================
+   EVENT FILTER DAN PENCARIAN
+   ===================================================== */
+
+el('filterBulan').addEventListener(
+  'change',
+  render
+);
+
+el('searchNama').addEventListener(
+  'input',
+  render
+);
+
+
+/* =====================================================
+   CETAK LAPORAN PDF
+   ===================================================== */
 
 function cetakPDF() {
+
   const data = filteredData();
 
   if(!window.jspdf) {
-    alert('Library PDF belum tersedia. Periksa koneksi internet.');
+
+    alert(
+      'Library PDF belum tersedia. Periksa koneksi internet.'
+    );
+
     return;
+
   }
 
   const {jsPDF} = window.jspdf;
+
   const pdf = new jsPDF();
+
   let y = 18;
+
 
   const inTotal = data
     .filter(t => t.jenis === 'Pemasukan')
-    .reduce((s,t) => s + Number(t.nominal || 0),0);
+    .reduce((s,t) =>
+      s + Number(t.nominal || 0),0
+    );
 
   const outTotal = data
     .filter(t => t.jenis === 'Pengeluaran')
-    .reduce((s,t) => s + Number(t.nominal || 0),0);
+    .reduce((s,t) =>
+      s + Number(t.nominal || 0),0
+    );
+
 
   pdf.setFontSize(17);
-  pdf.text('LAPORAN KAS KELAS 1A',14,y);
+
+  pdf.text(
+    'LAPORAN KAS KELAS 1A',
+    14,
+    y
+  );
+
   y += 10;
+
 
   pdf.setFontSize(10);
+
   pdf.text(
-    'Periode: ' + (el('filterBulan').value || 'Semua Bulan'),
-    14,y
+    'Periode: ' +
+    (el('filterBulan').value || 'Semua Bulan'),
+    14,
+    y
   );
+
   y += 10;
 
-  pdf.text('Total Pemasukan: ' + rupiah(inTotal),14,y);
+
+  pdf.text(
+    'Total Pemasukan: ' + rupiah(inTotal),
+    14,
+    y
+  );
+
   y += 7;
-  pdf.text('Total Pengeluaran: ' + rupiah(outTotal),14,y);
+
+
+  pdf.text(
+    'Total Pengeluaran: ' + rupiah(outTotal),
+    14,
+    y
+  );
+
   y += 7;
-  pdf.text('Saldo Periode: ' + rupiah(inTotal-outTotal),14,y);
+
+
+  pdf.text(
+    'Saldo Periode: ' + rupiah(inTotal-outTotal),
+    14,
+    y
+  );
+
   y += 12;
 
-  pdf.setFontSize(9);
-  pdf.text('Tanggal',14,y);
-  pdf.text('Nama',38,y);
-  pdf.text('Keterangan',65,y);
-  pdf.text('Jenis',125,y);
-  pdf.text('Nominal',153,y);
-  y += 7;
+
+  function drawTableHeader() {
+
+    pdf.setFontSize(9);
+
+    pdf.text('Tanggal',14,y);
+
+    pdf.text('Nama',38,y);
+
+    pdf.text('Keterangan',65,y);
+
+    pdf.text('Jenis',125,y);
+
+    pdf.text('Nominal',153,y);
+
+    y += 7;
+
+  }
+
+  drawTableHeader();
+
 
   data.forEach(t => {
-    if(y > 275) {
-      pdf.addPage();
-      y = 20;
-
-      pdf.setFontSize(9);
-      pdf.text('Tanggal',14,y);
-      pdf.text('Nama',38,y);
-      pdf.text('Keterangan',65,y);
-      pdf.text('Jenis',125,y);
-      pdf.text('Nominal',153,y);
-      y += 7;
-    }
 
     const desc = pdf.splitTextToSize(
       String(t.keterangan || ''),
       55
     );
 
-    pdf.text(String(t.tanggal || ''),14,y);
-    pdf.text(String(t.nama || '').slice(0, 18),38,y);
-    pdf.text(desc,65,y);
-    pdf.text(String(t.jenis || ''),125,y);
-    pdf.text(rupiah(t.nominal),153,y);
+    const rowHeight =
+      Math.max(7,desc.length * 5);
 
-    y += Math.max(7,desc.length*5);
+
+    if(y + rowHeight > 275) {
+
+      pdf.addPage();
+
+      y = 20;
+
+      drawTableHeader();
+
+    }
+
+
+    pdf.text(
+      String(t.tanggal || ''),
+      14,
+      y
+    );
+
+    pdf.text(
+      String(t.nama || '').slice(0,18),
+      38,
+      y
+    );
+
+    pdf.text(
+      desc,
+      65,
+      y
+    );
+
+    pdf.text(
+      String(t.jenis || ''),
+      125,
+      y
+    );
+
+    pdf.text(
+      rupiah(t.nominal),
+      153,
+      y
+    );
+
+    y += rowHeight;
+
   });
 
-  pdf.save('Laporan-Kas-Kelas-1A.pdf');
+
+  pdf.save(
+    'Laporan-Kas-Kelas-1A.pdf'
+  );
+
 }
 
+
+/* =====================================================
+   INISIALISASI APLIKASI
+   ===================================================== */
+
 updateNameSuggestions();
+
 resetForm();
+
 loadData();
+
 </script>
 
-<!-- Nonaktifkan klik kanan (bukan pengamanan data) -->
+
+<!-- NONAKTIFKAN KLIK KANAN -->
 <script>
-  document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener(
+  "contextmenu",
+  e => e.preventDefault()
+);
 </script>
 
-<!-- Batasi beberapa pintasan keyboard -->
+
+<!-- BATASI BEBERAPA PINTASAN KEYBOARD -->
 <script>
-  document.onkeydown = function (e) {
-    if (e.key === "F12") return false;
-    if (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key)) return false;
-    if (e.ctrlKey && ["u", "U", "s", "S"].includes(e.key)) return false;
-  };
+document.onkeydown = function(e) {
+
+  if(e.key === "F12") return false;
+
+  if(
+    e.ctrlKey &&
+    e.shiftKey &&
+    ["I","J","C"].includes(e.key)
+  ) {
+    return false;
+  }
+
+  if(
+    e.ctrlKey &&
+    ["u","U","s","S"].includes(e.key)
+  ) {
+    return false;
+  }
+
+};
 </script>
 
-<!-- Nonaktifkan drag -->
+
+<!-- NONAKTIFKAN DRAG -->
 <script>
-  document.addEventListener("dragstart", e => e.preventDefault());
+document.addEventListener(
+  "dragstart",
+  e => e.preventDefault()
+);
 </script>
 
 </body>
