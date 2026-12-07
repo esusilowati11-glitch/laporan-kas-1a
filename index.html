@@ -1563,7 +1563,6 @@ el('formTransaksi').addEventListener(
 
 
       resetForm();
-
       /*
        * Memuat ulang transaksi dan
        * memperbarui card pembayaran.
@@ -1772,19 +1771,35 @@ function cetakPDF() {
   y += 12;
 
 
+  /* ===== LEBAR KOLOM (dalam mm) ===== */
+  const COL = {
+    tanggal: 14,
+    nama: 38,
+    keterangan: 78,   // digeser lebih kanan
+    jenis: 132,
+    nominal: 160
+  };
+
+  /* Lebar maksimum teks per kolom */
+  const WIDTH = {
+    nama: 36,          // 78 - 38 - 4 (padding)
+    keterangan: 50     // 132 - 78 - 4 (padding)
+  };
+
+
   function drawTableHeader() {
 
     pdf.setFontSize(9);
 
-    pdf.text('Tanggal',14,y);
+    pdf.text('Tanggal', COL.tanggal, y);
 
-    pdf.text('Nama',38,y);
+    pdf.text('Nama', COL.nama, y);
 
-    pdf.text('Keterangan',65,y);
+    pdf.text('Keterangan', COL.keterangan, y);
 
-    pdf.text('Jenis',125,y);
+    pdf.text('Jenis', COL.jenis, y);
 
-    pdf.text('Nominal',153,y);
+    pdf.text('Nominal', COL.nominal, y);
 
     y += 7;
 
@@ -1795,13 +1810,24 @@ function cetakPDF() {
 
   data.forEach(t => {
 
+    /* Bungkus teks Nama agar tidak menabrak kolom Keterangan */
+    const namaLines = pdf.splitTextToSize(
+      String(t.nama || ''),
+      WIDTH.nama
+    );
+
+    /* Bungkus teks Keterangan agar tidak menabrak kolom Jenis */
     const desc = pdf.splitTextToSize(
       String(t.keterangan || ''),
-      55
+      WIDTH.keterangan
     );
 
     const rowHeight =
-      Math.max(7,desc.length * 5);
+      Math.max(
+        7,
+        namaLines.length * 5,
+        desc.length * 5
+      );
 
 
     if(y + rowHeight > 275) {
@@ -1817,31 +1843,31 @@ function cetakPDF() {
 
     pdf.text(
       String(t.tanggal || ''),
-      14,
+      COL.tanggal,
       y
     );
 
     pdf.text(
-      String(t.nama || '').slice(0,18),
-      38,
+      namaLines,
+      COL.nama,
       y
     );
 
     pdf.text(
       desc,
-      65,
+      COL.keterangan,
       y
     );
 
     pdf.text(
       String(t.jenis || ''),
-      125,
+      COL.jenis,
       y
     );
 
     pdf.text(
       rupiah(t.nominal),
-      153,
+      COL.nominal,
       y
     );
 
