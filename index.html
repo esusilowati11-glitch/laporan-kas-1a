@@ -200,6 +200,69 @@ input,select {
   font-size:14px;
 }
 
+/* Dropdown nama siswa yang kompatibel dengan layar HP */
+.nama-siswa-wrap {
+  position:relative;
+  width:100%;
+}
+
+#nama {
+  box-sizing:border-box;
+  display:block;
+}
+
+#daftarNamaSiswaDropdown {
+  display:none;
+  position:absolute;
+  z-index:9999;
+  top:calc(100% - 12px);
+  left:0;
+  right:0;
+  max-height:220px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  background:#fff;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  box-shadow:0 8px 20px #00000020;
+}
+
+#daftarNamaSiswaDropdown.aktif {
+  display:block;
+}
+
+.nama-siswa-option {
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:0;
+  border:0;
+  border-bottom:1px solid #f1f5f9;
+  border-radius:0;
+  background:#fff;
+  color:#1e293b;
+  text-align:left;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.nama-siswa-option:last-child {
+  border-bottom:0;
+}
+
+.nama-siswa-option:active,
+.nama-siswa-option:hover {
+  background:#eff6ff;
+}
+
+.nama-siswa-kosong {
+  padding:12px;
+  color:#64748b;
+  font-size:13px;
+}
+
 button {
   border:0;
   border-radius:8px;
@@ -488,16 +551,20 @@ footer {
 
         <label for="nama">Nama Siswa</label>
 
-        <input
-          type="text"
-          id="nama"
-          maxlength="100"
-          list="daftarNamaSiswa"
-          placeholder="Ketik lalu pilih nama siswa dari daftar"
-          autocomplete="off"
-        >
-
-        <datalist id="daftarNamaSiswa"></datalist>
+        <div class="nama-siswa-wrap" id="namaSiswaWrap">
+          <input
+            type="text"
+            id="nama"
+            maxlength="100"
+            placeholder="Ketik lalu pilih nama siswa dari daftar"
+            autocomplete="off"
+            aria-label="Cari nama siswa"
+            aria-autocomplete="list"
+            aria-controls="daftarNamaSiswaDropdown"
+            aria-expanded="false"
+          >
+          <div id="daftarNamaSiswaDropdown" role="listbox"></div>
+        </div>
 
         <small
           id="petunjukNama"
@@ -698,13 +765,80 @@ function updateNameSuggestions() {
       .filter(Boolean)
   )].sort((a,b) => a.localeCompare(b,'id'));
 
-  el('daftarNamaSiswa').innerHTML =
-    names.map(name =>
-      `<option value="${escapeHTML(name)}"></option>`
-    ).join('');
-
+  window.daftarNamaSiswaAktif = names;
+  renderNameSuggestions('');
 }
 
+function renderNameSuggestions(keyword) {
+
+  const dropdown = el('daftarNamaSiswaDropdown');
+  if(!dropdown) return;
+
+  const query = String(keyword || '').trim().toLocaleLowerCase('id-ID');
+  const names = (window.daftarNamaSiswaAktif || [])
+    .filter(name => name.toLocaleLowerCase('id-ID').includes(query));
+
+  if(!names.length) {
+    dropdown.innerHTML =
+      '<div class="nama-siswa-kosong">Nama siswa tidak ditemukan.</div>';
+  } else {
+    dropdown.innerHTML = names.map(name =>
+      `<button type="button" class="nama-siswa-option" role="option" data-nama="${escapeHTML(name)}">${escapeHTML(name)}</button>`
+    ).join('');
+  }
+}
+
+function showNameSuggestions() {
+  if(el('jenis').value !== 'Pemasukan') return;
+
+  renderNameSuggestions(el('nama').value);
+  el('daftarNamaSiswaDropdown').classList.add('aktif');
+  el('nama').setAttribute('aria-expanded','true');
+}
+
+function hideNameSuggestions() {
+  const dropdown = el('daftarNamaSiswaDropdown');
+  if(!dropdown) return;
+
+  dropdown.classList.remove('aktif');
+  el('nama').setAttribute('aria-expanded','false');
+}
+
+el('nama').addEventListener('focus', showNameSuggestions);
+el('nama').addEventListener('input', () => {
+  if(el('jenis').value === 'Pemasukan') showNameSuggestions();
+});
+
+el('daftarNamaSiswaDropdown').addEventListener('click', event => {
+  const option = event.target.closest('.nama-siswa-option');
+  if(!option) return;
+
+  el('nama').value = option.dataset.nama || '';
+  hideNameSuggestions();
+});
+
+document.addEventListener('click', event => {
+  if(!el('namaSiswaWrap').contains(event.target)) {
+    hideNameSuggestions();
+  }
+});
+
+el('nama').addEventListener('keydown', event => {
+  if(event.key === 'Escape') {
+    hideNameSuggestions();
+  }
+
+  if(event.key === 'Enter' &&
+     el('daftarNamaSiswaDropdown').classList.contains('aktif')) {
+    const first = el('daftarNamaSiswaDropdown')
+      .querySelector('.nama-siswa-option');
+    if(first) {
+      event.preventDefault();
+      el('nama').value = first.dataset.nama || '';
+      hideNameSuggestions();
+    }
+  }
+});
 
 /* =====================================================
    PENGATURAN INPUT NAMA BERDASARKAN JENIS TRANSAKSI
@@ -722,6 +856,7 @@ function updateNameField() {
   if(isExpense) {
 
     nama.removeAttribute('list');
+    hideNameSuggestions();
 
     nama.placeholder =
       'Opsional — ketik nama bebas atau kosongkan';
@@ -731,7 +866,7 @@ function updateNameField() {
 
   } else {
 
-    nama.setAttribute('list','daftarNamaSiswa');
+    nama.removeAttribute('list');
 
     nama.placeholder =
       'Ketik lalu pilih nama siswa dari daftar';
