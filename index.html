@@ -137,6 +137,29 @@ header {
   color:#64748b;
 }
 
+/* Tampilan periode pembayaran */
+.periode-info {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  margin-top:10px;
+  color:#64748b;
+}
+
+.label-periode {
+  font-size:12px;
+  font-weight:800;
+  color:#64748b;
+}
+
+.nama-bulan {
+  font-size:20px;
+  line-height:1.25;
+  font-weight:800;
+  color:#991b1b;
+}
+
 .unpaid-card details {
   margin-top:14px;
   border-top:1px solid #fecaca;
@@ -341,7 +364,10 @@ footer {
       <h3 id="belumBayarCount">0 Siswa</h3>
 
       <div class="payment-info">
-        <span id="periodePembayaran"><b>Periode: -</b></span>
+        <div class="periode-info">
+          <span class="label-periode">Periode:</span>
+          <span class="nama-bulan" id="namaBulan">Memuat...</span>
+        </div>
         <span id="sudahBayarInfo">Sudah bayar: 0 siswa</span>
       </div>
 
@@ -982,8 +1008,7 @@ function updatePaymentStatus() {
   el('belumBayarCount').textContent =
     unpaidStudents.length + ' Siswa';
 
-  el('periodePembayaran').textContent =
-    'Periode: ' + periode;
+  el('namaBulan').textContent = periode;
 
   el('sudahBayarInfo').textContent =
     'Sudah bayar: ' +
