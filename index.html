@@ -204,18 +204,52 @@ input,select {
 .nama-siswa-wrap {
   position:relative;
   width:100%;
+  margin:6px 0 13px;
+}
+
+.nama-input-row {
+  display:flex;
+  align-items:stretch;
+  width:100%;
+  gap:6px;
 }
 
 #nama {
   box-sizing:border-box;
   display:block;
+  flex:1;
+  min-width:0;
+  margin:0;
+}
+
+.nama-dropdown-toggle {
+  flex:0 0 46px;
+  min-width:46px;
+  padding:8px;
+  margin:0;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  background:#f8fafc;
+  color:#1e293b;
+  font-size:22px;
+  line-height:1;
+}
+
+.nama-dropdown-toggle:hover,
+.nama-dropdown-toggle:focus-visible {
+  background:#e2e8f0;
+  outline:2px solid #93c5fd;
+}
+
+.nama-dropdown-toggle[hidden] {
+  display:none;
 }
 
 #daftarNamaSiswaDropdown {
   display:none;
   position:absolute;
   z-index:9999;
-  top:calc(100% - 12px);
+  top:100%;
   left:0;
   right:0;
   max-height:220px;
@@ -552,17 +586,27 @@ footer {
         <label for="nama">Nama Siswa</label>
 
         <div class="nama-siswa-wrap" id="namaSiswaWrap">
-          <input
-            type="text"
-            id="nama"
-            maxlength="100"
-            placeholder="Ketik lalu pilih nama siswa dari daftar"
-            autocomplete="off"
-            aria-label="Cari nama siswa"
-            aria-autocomplete="list"
-            aria-controls="daftarNamaSiswaDropdown"
-            aria-expanded="false"
-          >
+          <div class="nama-input-row">
+            <input
+              type="text"
+              id="nama"
+              maxlength="100"
+              placeholder="Ketik lalu pilih nama siswa dari daftar"
+              autocomplete="off"
+              aria-label="Cari nama siswa"
+              aria-autocomplete="list"
+              aria-controls="daftarNamaSiswaDropdown"
+              aria-expanded="false"
+            >
+            <button
+              type="button"
+              id="tombolDropdownNama"
+              class="nama-dropdown-toggle"
+              aria-label="Tampilkan daftar nama siswa"
+              aria-expanded="false"
+              title="Tampilkan daftar nama siswa"
+            >▾</button>
+          </div>
           <div id="daftarNamaSiswaDropdown" role="listbox"></div>
         </div>
 
@@ -794,6 +838,7 @@ function showNameSuggestions() {
   renderNameSuggestions(el('nama').value);
   el('daftarNamaSiswaDropdown').classList.add('aktif');
   el('nama').setAttribute('aria-expanded','true');
+  el('tombolDropdownNama').setAttribute('aria-expanded','true');
 }
 
 function hideNameSuggestions() {
@@ -802,9 +847,22 @@ function hideNameSuggestions() {
 
   dropdown.classList.remove('aktif');
   el('nama').setAttribute('aria-expanded','false');
+  el('tombolDropdownNama').setAttribute('aria-expanded','false');
 }
 
 el('nama').addEventListener('focus', showNameSuggestions);
+el('tombolDropdownNama').addEventListener('click', event => {
+  event.preventDefault();
+  if(el('jenis').value !== 'Pemasukan') return;
+
+  const dropdown = el('daftarNamaSiswaDropdown');
+  if(dropdown.classList.contains('aktif')) {
+    hideNameSuggestions();
+  } else {
+    showNameSuggestions();
+    el('nama').focus();
+  }
+});
 el('nama').addEventListener('input', () => {
   if(el('jenis').value === 'Pemasukan') showNameSuggestions();
 });
@@ -852,6 +910,9 @@ function updateNameField() {
   const nama = el('nama');
 
   nama.required = !isExpense;
+  nama.disabled = false;
+  nama.readOnly = false;
+  el('tombolDropdownNama').hidden = isExpense;
 
   if(isExpense) {
 
@@ -862,7 +923,7 @@ function updateNameField() {
       'Opsional — ketik nama bebas atau kosongkan';
 
     el('petunjukNama').textContent =
-      'Pengeluaran: nama boleh dikosongkan atau diketik bebas.';
+      'Pengeluaran: isi nama/keterangan sesuai kebutuhan; nama boleh diketik bebas atau dikosongkan.';
 
   } else {
 
